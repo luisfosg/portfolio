@@ -15,3 +15,28 @@ html {
     }
   }
 }
+
+/* Sidebar collapsed (icons only) — desktop only, mobile always shows the full menu. */
+@media (min-width: 768px) {
+  html[data-sidebar="collapsed"] .menu-label,
+  html[data-sidebar="collapsed"] .profile-details {
+    display: none;
+  }
+
+  html[data-sidebar="collapsed"] .menu-link,
+  html[data-sidebar="collapsed"] .profile-link {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  html[data-sidebar="collapsed"] .profile-avatar {
+    margin-left: 0;
+  }
+}
+
+/* Swap the collapse/expand icon depending on the current mode. */
+html[data-sidebar="collapsed"] .sidebar-icon-expanded,
+html:not([data-sidebar="collapsed"]) .sidebar-icon-collapsed {
+  display: none;
+}

@@ -7,12 +7,10 @@ import { menuItems } from '@lib/menu'
 const pathname = Astro.url.pathname;
 ---
 
-<div id="aside" class="flex flex-col h-[90vh] gap-2 w-full">
-  <div class="[grid-area:profile]">
-    <Profile />
-  </div>
+<div id="aside" class="flex h-full w-full flex-col gap-2">
+  <Profile />
 
-  <div class="[grid-area:main] w-full bg-slate-100 rounded-lg dark:bg-zinc-900 overflow-y-auto">
+  <nav class="min-h-0 flex-1 w-full bg-slate-100 rounded-lg dark:bg-zinc-900 overflow-y-auto">
     <ul class="p-2 dark:bg-transparent rounded-lg flex flex-col gap-1">
       {
         menuItems.map(menu => {
@@ -20,23 +18,35 @@ const pathname = Astro.url.pathname;
             ? pathname === '/'
             : pathname.startsWith(menu.link);
           return (
-            <MenuItem href={menu.link} isActive={isActive}>
-              <span class={menu.icon} /> {menu.name}
+            <MenuItem href={menu.link} isActive={isActive} label={menu.name}>
+              <span class={menu.icon} aria-hidden="true" />
             </MenuItem>
           );
         })
       }
     </ul>
+  </nav>
+
+  <div class="flex items-center justify-end gap-1 rounded-lg bg-slate-100 p-1 dark:bg-zinc-900 md:justify-between">
+    <button
+      type="button"
+      data-sidebar-action="toggle-collapse"
+      aria-label="Contraer o expandir el menú"
+      title="Contraer / expandir"
+      class="hidden h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors duration-150 hover:bg-slate-300 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100 md:flex"
+    >
+      <span class="sidebar-icon-expanded icon-[solar--alt-arrow-left-linear] text-lg" aria-hidden="true" />
+      <span class="sidebar-icon-collapsed icon-[solar--alt-arrow-right-linear] text-lg" aria-hidden="true" />
+    </button>
+
+    <button
+      type="button"
+      data-sidebar-action="hide"
+      aria-label="Ocultar menú"
+      title="Ocultar menú"
+      class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors duration-150 hover:bg-slate-300 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
+    >
+      <span class="icon-[solar--sidebar-minimalistic-linear] text-lg" aria-hidden="true" />
+    </button>
   </div>
 </div>
-
-<style>
-  #aside {
-    display: grid;
-    grid-template-areas:
-    "profile"
-    "main"
-    "main";
-    grid-template-rows: auto 1fr;
-  }
-</style>

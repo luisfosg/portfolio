@@ -32,8 +32,16 @@ const { title, color } = Astro.props;
       const theme = localStorage.getItem('theme');
       if (theme === 'dark') document.documentElement.classList.add('dark');
 
-      const isOpen = localStorage.getItem('isOpenMenu') === 'true';
-      if (isOpen) document.getElementById('app')?.classList.add('menu-open');
+      // Sidebar mode: expanded (full menu) | collapsed (icons only) | hidden (no sidebar).
+      // Keep the fallback in sync with `src/lib/sidebar.ts`.
+      const sidebarModes = ['expanded', 'collapsed', 'hidden'];
+      const storedSidebarMode = localStorage.getItem('sidebar-mode');
+      const fallbackSidebarMode = window.matchMedia('(max-width: 767px)').matches
+        ? 'hidden'
+        : 'expanded';
+      document.documentElement.dataset.sidebar = sidebarModes.includes(storedSidebarMode || '')
+        ? storedSidebarMode
+        : fallbackSidebarMode;
     </script>
 
     <ClientRouter fallback='none'></ClientRouter>
@@ -52,45 +60,66 @@ const { title, color } = Astro.props;
         <Footer />
       </footer>
     </div>
+
+    <script>
+      import { initSidebarControls } from '@lib/sidebar';
+
+      initSidebarControls();
+    </script>
 	</body>
 </html>
 
 <style>
-  #app.menu-open {
+  #app {
     display: grid;
-    grid-template-areas:
-      "aside aside aside"
-      "footer footer footer";
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr;
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+      "main"
+      "footer";
+    transition: grid-template-columns 200ms ease;
   }
 
-  #app:not(.menu-open) {
-    display: grid;
-    grid-template-areas:
-      "main main main"
-      "footer footer footer";
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr;
-  }
-
-  #app:not(.menu-open) aside {
+  #app > aside {
     display: none;
   }
 
-  #app.menu-open main {
-      display: none;
-    }
+  /* Mobile: the sidebar takes over the content area. */
+  html[data-sidebar="expanded"] #app,
+  html[data-sidebar="collapsed"] #app {
+    grid-template-areas:
+      "aside"
+      "footer";
+  }
 
+  html[data-sidebar="expanded"] #app > aside,
+  html[data-sidebar="collapsed"] #app > aside {
+    display: block;
+  }
+
+  html[data-sidebar="expanded"] #app > main,
+  html[data-sidebar="collapsed"] #app > main {
+    display: none;
+  }
+
+  /* Desktop: sidebar and main share the row; the footer spans both columns. */
   @media (min-width: 768px) {
-    #app.menu-open {
-      grid-template-areas:
-        "aside main main"
-        "footer footer footer";
+    html[data-sidebar="expanded"] #app {
       grid-template-columns: 14rem 1fr;
+      grid-template-areas:
+        "aside main"
+        "footer footer";
     }
 
-    #app.menu-open main {
+    html[data-sidebar="collapsed"] #app {
+      grid-template-columns: 5rem 1fr;
+      grid-template-areas:
+        "aside main"
+        "footer footer";
+    }
+
+    html[data-sidebar="expanded"] #app > main,
+    html[data-sidebar="collapsed"] #app > main {
       display: block;
     }
   }

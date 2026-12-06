@@ -2,19 +2,21 @@
 
 import { useEffect, useState, useCallback } from "react";
 
+import {
+  getSidebarMode,
+  hideSidebar,
+  toggleSidebarVisibility,
+  type SidebarMode,
+} from "@lib/sidebar";
+
 type Props = {};
 
 const Menu: React.FC<Props> = () => {
-  const [isOpenMenu, setIsOpenMenu] = useState(false);
+  const [isSidebarVisible, setIsSidebarVisible] = useState(true);
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   const toggleMenu = useCallback(() => {
-    setIsOpenMenu(prevState => {
-      const newState = !prevState;
-      localStorage.setItem("isOpenMenu", newState.toString());
-      document.getElementById("app")?.classList.toggle("menu-open", newState);
-      return newState;
-    });
+    toggleSidebarVisibility();
   }, []);
 
   const toggleDarkMode = useCallback(() => {
@@ -33,19 +35,25 @@ const Menu: React.FC<Props> = () => {
     setIsDarkMode(isDark);
     document.documentElement.classList.toggle("dark", isDark);
 
-    const savedIsOpen = localStorage.getItem("isOpenMenu") === "true";
-    setIsOpenMenu(savedIsOpen);
-    document.getElementById("app")?.classList.toggle("menu-open", savedIsOpen);
+    setIsSidebarVisible(getSidebarMode() !== "hidden");
+
+    const onSidebarModeChange = (event: Event) => {
+      const { mode } = (event as CustomEvent<{ mode: SidebarMode }>).detail;
+      setIsSidebarVisible(mode !== "hidden");
+    };
 
     const closeMenu = () => {
       if (window.innerWidth >= 768) return;
-      setIsOpenMenu(false);
-      localStorage.setItem("isOpenMenu", "false");
-      document.getElementById("app")?.classList.remove("menu-open");
+      hideSidebar();
+      setIsSidebarVisible(false);
     };
 
+    window.addEventListener("sidebar-mode-change", onSidebarModeChange);
     window.addEventListener("close-menu", closeMenu);
-    return () => window.removeEventListener("close-menu", closeMenu);
+    return () => {
+      window.removeEventListener("sidebar-mode-change", onSidebarModeChange);
+      window.removeEventListener("close-menu", closeMenu);
+    };
   }, []);
 
   const handleKeyDown = (action: () => void) => (e: React.KeyboardEvent) => {
@@ -62,13 +70,13 @@ const Menu: React.FC<Props> = () => {
         onKeyDown={handleKeyDown(toggleMenu)}
         role="button"
         tabIndex={0}
-        aria-label={isOpenMenu ? "Cerrar menú" : "Abrir menú"}
-        aria-pressed={isOpenMenu}
+        aria-label={isSidebarVisible ? "Ocultar menú" : "Mostrar menú"}
+        aria-pressed={isSidebarVisible}
         className="hover:bg-white/20 cursor-pointer flex justify-center items-center p-2 rounded-lg transition-colors duration-150"
       >
         <span
           className={`${
-            isOpenMenu
+            isSidebarVisible
               ? "icon-[solar--menu-dots-circle-bold]"
               : "icon-[solar--menu-dots-circle-linear]"
           } text-white dark:text-white/60 text-2xl`}
