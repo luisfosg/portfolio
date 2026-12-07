@@ -48,11 +48,11 @@ const { title, color } = Astro.props;
 	</head>
 	<body class="dark:bg-black dark:text-white bg-white">
 		<div id="app" class="relative h-screen p-2 gap-2">
-      <aside class="[grid-area:aside] h-full rounded-lg">
+      <aside class="[grid-area:aside] h-full min-h-0 overflow-hidden rounded-lg">
         <AsideMenu />
       </aside>
 
-      <main class={`[grid-area:main] rounded-lg ${color || 'bg-slate-400 dark:bg-zinc-900'} overflow-y-auto`}>
+      <main class={`[grid-area:main] min-h-0 rounded-lg ${color || 'bg-slate-400 dark:bg-zinc-900'} overflow-x-hidden overflow-y-auto`}>
         <slot></slot>
       </main>
 
@@ -72,6 +72,8 @@ const { title, color } = Astro.props;
 <style>
   #app {
     display: grid;
+    height: 100vh;
+    height: 100dvh;
     grid-template-columns: 1fr;
     grid-template-rows: 1fr auto;
     grid-template-areas:
