@@ -1,0 +1,94 @@
+/* About page draggable grid — tuned on top of react-grid-layout defaults. */
+
+.about-grid.react-grid-layout {
+	transition: height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+	user-select: none;
+}
+
+.about-grid .react-grid-item {
+	transition:
+		transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+		width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+		height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-grid .react-grid-item.react-draggable-dragging {
+	transition: none;
+	z-index: 30;
+	cursor: grabbing;
+}
+
+.about-grid .react-grid-item.react-draggable-dragging article {
+	border-color: rgb(147 197 253 / 0.9);
+	box-shadow:
+		0 32px 70px -28px rgb(15 23 42 / 0.45),
+		0 0 0 1px rgb(59 130 246 / 0.25);
+}
+
+html.dark .about-grid .react-grid-item.react-draggable-dragging article {
+	border-color: rgb(96 165 250 / 0.55);
+	box-shadow:
+		0 32px 80px -26px rgb(0 0 0 / 0.8),
+		0 0 0 1px rgb(96 165 250 / 0.25);
+}
+
+.about-grid .react-grid-placeholder {
+	background: rgb(59 130 246 / 0.1);
+	border: 1.5px dashed rgb(59 130 246 / 0.45);
+	border-radius: 1rem;
+	opacity: 1;
+}
+
+html.dark .about-grid .react-grid-placeholder {
+	background: rgb(96 165 250 / 0.08);
+	border-color: rgb(96 165 250 / 0.4);
+}
+
+.about-grid-item {
+	cursor: grab;
+	height: 100%;
+}
+
+.about-grid-item:active {
+	cursor: grabbing;
+}
+
+.about-grid-item a,
+.about-grid-item button {
+	cursor: pointer;
+}
+
+/* Resize affordance: quiet until you hover the card. */
+.about-grid .react-grid-item > .react-resizable-handle {
+	width: 20px;
+	height: 20px;
+	opacity: 0;
+	transition: opacity 160ms ease;
+}
+
+.about-grid .react-grid-item:hover > .react-resizable-handle,
+.about-grid .react-grid-item.react-draggable-dragging > .react-resizable-handle {
+	opacity: 1;
+}
+
+.about-grid .react-grid-item > .react-resizable-handle::after {
+	right: 6px;
+	bottom: 6px;
+	width: 6px;
+	height: 6px;
+	border-right-width: 2px;
+	border-bottom-width: 2px;
+	border-color: rgb(100 116 139 / 0.65);
+	border-radius: 1px;
+}
+
+html.dark .about-grid .react-grid-item > .react-resizable-handle::after {
+	border-color: rgb(161 161 170 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.about-grid.react-grid-layout,
+	.about-grid .react-grid-item {
+		transition: none;
+	}
+}
