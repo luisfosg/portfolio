@@ -1,10 +1,13 @@
-export type SidebarMode = 'expanded' | 'collapsed' | 'hidden';
+export type SidebarMode = 'expanded' | 'collapsed' | 'hidden' | 'bottom';
 
 const MODE_KEY = 'sidebar-mode';
 const LAST_VISIBLE_KEY = 'sidebar-mode-last-visible';
 
 const isSidebarMode = (value: string | null): value is SidebarMode =>
-  value === 'expanded' || value === 'collapsed' || value === 'hidden';
+  value === 'expanded' || value === 'collapsed' || value === 'hidden' || value === 'bottom';
+
+const isSidebarVisibleMode = (mode: SidebarMode): boolean =>
+  mode === 'expanded' || mode === 'collapsed';
 
 /**
  * Default mode when the user has no stored preference.
@@ -27,7 +30,7 @@ export const applySidebarMode = (mode: SidebarMode): void => {
 
 export const setSidebarMode = (mode: SidebarMode): void => {
   const current = getSidebarMode();
-  if (mode === 'hidden' && current !== 'hidden') {
+  if ((mode === 'hidden' || mode === 'bottom') && isSidebarVisibleMode(current)) {
     localStorage.setItem(LAST_VISIBLE_KEY, current);
   }
 
@@ -49,6 +52,11 @@ export const hideSidebar = (): void => {
   setSidebarMode('hidden');
 };
 
+/** Move the navigation into the footer bar and hide the sidebar. */
+export const moveMenuToBottom = (): void => {
+  setSidebarMode('bottom');
+};
+
 /** Restore the last visible mode (expanded or collapsed). */
 export const showSidebar = (): void => {
   const last = localStorage.getItem(LAST_VISIBLE_KEY);
@@ -56,7 +64,7 @@ export const showSidebar = (): void => {
 };
 
 export const toggleSidebarVisibility = (): void => {
-  if (getSidebarMode() === 'hidden') {
+  if (!isSidebarVisibleMode(getSidebarMode())) {
     showSidebar();
   } else {
     hideSidebar();
@@ -85,6 +93,9 @@ export const initSidebarControls = (): void => {
       switch (button.dataset.sidebarAction) {
         case 'toggle-collapse':
           toggleSidebarCollapsed();
+          break;
+        case 'bottom':
+          moveMenuToBottom();
           break;
         case 'hide':
           hideSidebar();

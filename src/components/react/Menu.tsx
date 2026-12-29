@@ -35,15 +35,17 @@ const Menu: React.FC<Props> = () => {
     setIsDarkMode(isDark);
     document.documentElement.classList.toggle("dark", isDark);
 
-    setIsSidebarVisible(getSidebarMode() !== "hidden");
+    setIsSidebarVisible(getSidebarMode() !== "hidden" && getSidebarMode() !== "bottom");
 
     const onSidebarModeChange = (event: Event) => {
       const { mode } = (event as CustomEvent<{ mode: SidebarMode }>).detail;
-      setIsSidebarVisible(mode !== "hidden");
+      setIsSidebarVisible(mode !== "hidden" && mode !== "bottom");
     };
 
     const closeMenu = () => {
       if (window.innerWidth >= 768) return;
+      const mode = getSidebarMode();
+      if (mode !== "expanded" && mode !== "collapsed") return;
       hideSidebar();
       setIsSidebarVisible(false);
     };

@@ -32,9 +32,9 @@ const { title, color } = Astro.props;
       const theme = localStorage.getItem('theme');
       if (theme === 'dark') document.documentElement.classList.add('dark');
 
-      // Sidebar mode: expanded (full menu) | collapsed (icons only) | hidden (no sidebar).
+      // Sidebar mode: expanded (full menu) | collapsed (icons only) | hidden (no sidebar) | bottom (menu in footer).
       // Keep the fallback in sync with `src/lib/sidebar.ts`.
-      const sidebarModes = ['expanded', 'collapsed', 'hidden'];
+      const sidebarModes = ['expanded', 'collapsed', 'hidden', 'bottom'];
       const storedSidebarMode = localStorage.getItem('sidebar-mode');
       const fallbackSidebarMode = window.matchMedia('(max-width: 767px)').matches
         ? 'hidden'
